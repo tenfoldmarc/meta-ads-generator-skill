@@ -1,0 +1,12 @@
+{
+  "backend": "higgsfield",
+  "kie_api_key": "kie-...",
+  "kie_model": "gpt-image-1",
+  "openai_api_key": "sk-...",
+  "openai_model": "gpt-image-1",
+  "custom_base_url": "https://api.together.xyz/v1",
+  "custom_api_key": "...",
+  "custom_model": "black-forest-labs/FLUX.1-schnell",
+  "reference_ads_folder": "~/meta-ads-generator-references",
+  "output_folder": "~/meta-ads-generator-output"
+}
