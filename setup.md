@@ -104,7 +104,103 @@ Save:
 
 ---
 
-## Step 5 — Write config.json
+## Step 5 — Autopilot setup (optional)
+
+Ask:
+
+> Want to set up **autopilot mode**? This adds a weekly loop that:
+> - Sweeps last week's testing campaign (promotes winners, kills losers)
+> - Pulls your ad account performance
+> - Scrapes competitors' longest-running ads
+> - Generates 10 new ad concepts + images
+> - Launches them in your testing campaign
+>
+> You can skip this and just use the manual generator. Or set it up now and run it weekly via a Claude routine — or manually whenever you want a fresh batch. (y/n)
+
+**If `n`:** skip to Step 6.
+
+**If `y`:** collect:
+
+1. **Meta ad account ID** — `act_XXXXXXXXX`
+2. **Testing campaign ID** — where new ads launch
+3. **Main campaign ID** — where promoted winners get duplicated
+4. **Daily budget for testing campaign** — total $ split across 10 test ads
+5. **Target CAC** — your "this is profitable" number (informational)
+6. **Promote threshold CAC** — promote ads at or below this CAC (default = same as target CAC)
+7. **Kill threshold spend** — pause ads after $X spent with zero conversions (default = $30)
+8. **Competitors** — list of Facebook page handles or Page IDs to scrape (3-10 recommended)
+
+### Detect Meta backend
+
+Try MCP first. Check whether any tool name starts with `mcp__meta-ads__` (or `mcp__plugin_meta-ads__`). If found, run a write test:
+
+> Testing Meta Ads MCP write access by creating + immediately deleting a paused draft campaign on your ad account...
+
+Use the MCP's create-campaign tool with status=PAUSED and name like `_autopilot-write-test-<timestamp>`, then delete it.
+
+- **Test passes** → save `meta_backend: "mcp"`. Done.
+- **Test fails** with "app in development mode" or "permission" error → pivot to CLI fallback below.
+- **No MCP found** → pivot to CLI fallback below.
+
+### CLI fallback
+
+Tell the user:
+
+> The MCP can't write ads with your current Meta token. Let's set up the Meta Ads CLI instead — uses a Business System User token that skips Meta's app review for first-party use.
+
+Walk them through:
+
+1. **Install:** `uv tool install meta-ads`
+2. **Verify:** `which meta` should show a path (typically `~/.local/bin/meta`)
+3. **Create a System User token:**
+   - Go to https://business.facebook.com → Business settings → Users → System users
+   - Create a new system user, give it Admin role
+   - Generate a token with scopes: `ads_management`, `ads_read`, `business_management`, `pages_read_engagement`, `pages_manage_ads`
+   - Copy the token (shown once — save it)
+4. **Find your App ID:** https://developers.facebook.com/apps → your app → Settings → Basic → App ID
+5. **Save to `.env`** at `/Users/<you>/.env` (or wherever your project keeps env vars):
+   ```
+   META_ACCESS_TOKEN=<system-user-token>
+   META_APP_ID=<app-id>
+   META_AD_ACCOUNT_ID=act_XXXXXXXXX
+   ```
+6. **Test:** `meta whoami --json` — expect a successful response with your business name
+
+Save: `meta_backend: "cli"`.
+
+### Save autopilot block
+
+```json
+"autopilot": {
+  "meta_backend": "mcp",
+  "meta_ad_account_id": "act_XXXXXXXXX",
+  "testing_campaign_id": "...",
+  "main_campaign_id": "...",
+  "daily_test_budget": 50,
+  "target_cac": 25,
+  "promote_threshold_cac": 25,
+  "kill_threshold_spend": 30,
+  "competitors": ["@brand1", "@brand2", "@brand3"]
+}
+```
+
+### Routine vs manual
+
+Ask:
+
+> How do you want autopilot to run?
+>
+> (a) **Weekly routine** — runs every Monday 9am automatically (no human needed). I'll print copy-paste instructions for setting up the routine in the Claude routines UI.
+> (b) **Manual only** — you'll type `/meta-ads-autopilot` whenever you want fresh creatives. The pipeline still runs end-to-end, but you approve before launch.
+> (c) **Both** — set up the routine AND keep manual access (recommended).
+
+**If (a) or (c):** open `routine-template.md` and walk the user through the routine setup step by step. Print the prompt block ready to paste, the cron string, and the UI steps.
+
+**If (b):** tell them they can always change their mind by re-running setup or just opening `routine-template.md` when they're ready.
+
+---
+
+## Step 6 — Write config.json
 
 Combine all answers into a single `config.json` in this skill's directory. Example final shape:
 

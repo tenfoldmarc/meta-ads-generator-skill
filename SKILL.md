@@ -1,13 +1,26 @@
 ---
 name: meta-ads-generator
-description: One-prompt Meta ad generator. Input a product URL — extract brand voice/colors/imagery, scrape competitors and customer reviews, build a psychology pillar map, then generate 4 on-brand ad creatives. Trigger via `/meta-ads-generator` or when the user says "make meta ads for [product/url]".
+description: Meta ad generator with optional autopilot mode. Manual: input a product URL, get 4 on-brand ad creatives. Autopilot: weekly loop that scrapes competitors, reads your ad performance, generates 10 new ads, launches them in a testing campaign, and promotes winners. Trigger manual via `/meta-ads-generator`. Trigger autopilot via `/meta-ads-autopilot` or via a Claude routine on a weekly schedule.
 ---
 
 # Meta Ads Generator
 
-End-to-end pipeline: product URL → brand guidelines → psychology pillar map → 4 finished ad creatives in the brand's own style.
+Two modes, same skill:
 
-Backend-agnostic: works with Higgsfield MCP, kie.ai, OpenAI, or any OpenAI-compatible image API the user prefers.
+1. **Manual generator** — product URL in, 4 finished ad creatives out. Pauses for approval at concepts. Read the full pipeline below.
+2. **Autopilot** — weekly automated loop. Sweeps last week's testing campaign (promote winners, kill losers), reads your performance, scrapes competitors, generates 10 new ads, launches them. See `autopilot.md`.
+
+Backend-agnostic for image gen: works with Higgsfield MCP, kie.ai, OpenAI, or any OpenAI-compatible image API.
+
+For Meta launch (autopilot only): tries the Meta Ads MCP first, falls back to the Meta Ads CLI if MCP write access fails.
+
+---
+
+## Routing the trigger
+
+- `/meta-ads-generator` or "make meta ads for [url]" → run the manual pipeline below
+- `/meta-ads-autopilot` or "run my meta ads autopilot" → open `autopilot.md` and follow that
+- `/meta-ads-generator setup` → open `setup.md` and run the wizard
 
 ---
 
